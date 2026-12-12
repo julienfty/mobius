@@ -1,0 +1,16 @@
+/* MOBIUS — finitions communes (additif, faible spécificité) */
+html{-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+::selection{background:#5246ee;color:#fff}
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid #766df2;outline-offset:2px;border-radius:6px}
+:where(button,[role="button"],a){-webkit-tap-highlight-color:transparent}
+:where(button):not(:disabled){transition:background-color .18s,color .18s,border-color .18s,box-shadow .18s,transform .12s}
+:where(button):not(:disabled):active{transform:scale(.97)}
+:where(button,input,select,textarea):disabled{cursor:not-allowed;opacity:.55}
+html.dark{color-scheme:dark}
+html:not(.dark){color-scheme:light}
+*{scrollbar-width:thin;scrollbar-color:#8a82c455 transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#8a82c455;border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:#766df2aa;background-clip:padding-box;border:2px solid transparent}
+img,video,canvas{max-width:100%}
