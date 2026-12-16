@@ -1,0 +1,22 @@
+/* MOBIUS — images dans les documents texte (jamais dans les scénarios) */
+.ed-page{display:flow-root}
+.ed-page .ed-fig{white-space:normal;line-height:0;margin:.4em 0;max-width:100%;box-sizing:border-box;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.ed-page .ed-fig img{display:block;width:100%;height:auto;border-radius:8px;-webkit-user-drag:none}
+.ed-page .ed-fig[data-side="left"]{float:left;margin:.35em 1.2em .7em 0;clear:none}
+.ed-page .ed-fig[data-side="right"]{float:right;margin:.35em 0 .7em 1.2em;clear:none}
+.ed-page .ed-fig[data-side="center"]{float:none;display:block;margin:.7em auto;clear:both}
+/* petit écran : l'image prend toute la largeur, le texte n'est jamais écrasé */
+@media (max-width:640px){.ed-page .ed-fig[data-side="left"],.ed-page .ed-fig[data-side="right"]{float:none;display:block;margin:.7em auto;width:100%!important;clear:both}}
+#ed-img-ui{position:fixed;z-index:70;display:none;pointer-events:none}
+#ed-img-ui .fr{position:absolute;inset:-3px;border:2px solid #5246ee;border-radius:10px}
+#ed-img-ui .bar{position:absolute;left:50%;top:-46px;transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:12px;background:#0f172a;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:auto;white-space:nowrap}
+#ed-img-ui.below .bar{top:auto;bottom:-46px}
+#ed-img-ui .bar button{width:30px;height:30px;border-radius:8px;color:#e2e8f0;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+#ed-img-ui .bar button:hover{background:#5246ee;color:#fff}
+#ed-img-ui .bar button.on{background:#334155}
+#ed-img-ui .bar .sep{width:1px;background:#334155;margin:4px 3px}
+#ed-img-ui .hd{position:absolute;right:-9px;bottom:-9px;width:16px;height:16px;border-radius:50%;background:#5246ee;border:2px solid #fff;cursor:nwse-resize;pointer-events:auto;touch-action:none}
+#ed-img-ui .hd.l{left:-9px;right:auto;cursor:nesw-resize}
+#ed-img-drop{position:fixed;z-index:75;pointer-events:none;height:4px;border-radius:4px;background:#5246ee;box-shadow:0 0 0 3px rgba(82,70,238,.25)}
+#ed-img-drop span{position:absolute;top:-24px;left:0;font:600 11px/1 system-ui;color:#fff;background:#5246ee;padding:4px 7px;border-radius:6px;white-space:nowrap}
+.ed-page.ed-filedrag{outline:2px dashed #5246ee;outline-offset:-6px}
