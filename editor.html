@@ -425,6 +425,10 @@
             <option value="Times New Roman">Times</option>
           </select>
         </div>
+        <span class="kb-sep" data-kb-type="text"></span>
+        <div class="kb-group" data-kb-type="text" aria-label="Image">
+          <button class="kb-btn" type="button" onclick="EdImages.pick()" title="Ajouter une image"><i class="fa-solid fa-image"></i> Image</button>
+        </div>
         <span class="kb-sep"></span>
         <div class="kb-group" aria-label="Alignement">
           <span class="kb-label" data-kb-type="text">Alignement</span>
@@ -2772,8 +2776,8 @@ async function buildTextPdf(){
   const J=await ensureJsPDF(),pdf=new J({unit:'pt',format:'a4'}),PW=pdf.internal.pageSize.getWidth(),PH=pdf.internal.pageSize.getHeight(),M=62,MB=62,CWID=PW-2*M;
   const ST={title:{sz:26,b:1,a:'center',gap:14},h1:{sz:19,b:1,gap:10,keep:1},h2:{sz:15.5,b:1,gap:8,keep:1},h3:{sz:13,b:1,gap:6,keep:1},sub:{sz:13,i:1,gap:8,a:'center',col:[100,116,139]},body:{sz:11.5,gap:5},box:{sz:11.5,gap:6,ind:14,box:1}};
   let y=M,title='';
-  [...edPage().children].filter(e=>e.dataset&&(e.dataset.s||e.tagName==='FIGURE')).forEach(b=>{
-    if(b.tagName==='FIGURE'){try{const d=window.EdImages&&EdImages.dataOf(b.dataset.iid);if(d){const pr=pdf.getImageProperties(d),wp=Math.min(CWID,CWID*(parseFloat(b.style.width)||50)/100),hp=Math.min(PH-M-MB,wp*pr.height/pr.width),w2=hp<wp*pr.height/pr.width?hp*pr.width/pr.height:wp;if(y+hp>PH-MB){pdf.addPage();y=M;}const sd=b.dataset.side;pdf.addImage(d,pr.fileType,M+(sd==='right'?CWID-w2:sd==='center'?(CWID-w2)/2:0),y,w2,hp);y+=hp+10;}}catch(er){console.warn('image PDF',er);}return;}
+  (window.EdImages?EdImages.pdfItems():blocksOf()).forEach(b=>{
+    if(b.tagName==='FIGURE'){try{const d=window.EdImages&&EdImages.dataOf(b.dataset.iid);if(d){const pr=pdf.getImageProperties(d),wp=Math.min(CWID,CWID*(parseFloat(b.style.width)||50)/100),hp=Math.min(PH-M-MB,wp*pr.height/pr.width),w2=hp<wp*pr.height/pr.width?hp*pr.width/pr.height:wp;if(y+hp>PH-MB){pdf.addPage();y=M;}const sd=EdImages.sideOf(b);pdf.addImage(d,pr.fileType,M+(sd==='right'?CWID-w2:sd==='center'?(CWID-w2)/2:0),y,w2,hp);y+=hp+10;}}catch(er){console.warn('image PDF',er);}return;}
     const st=ST[b.dataset.s]||ST.body,runs=inlineRuns(b),ind=(+b.dataset.i||0)*24+(st.ind||0),maxW=CWID-ind,lh=st.sz*1.35,al=b.dataset.a==='justify'?'left':(b.dataset.a||st.a||'left');
     if(b.dataset.s==='title'&&!title)title=[...blkText(b)].map(pdfChar).join('');
     const toks=[];
