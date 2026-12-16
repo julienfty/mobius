@@ -242,7 +242,7 @@
 
 <style>html.mobius-embedded #tree-pane{display:none!important}html.mobius-embedded #ed-nav-btn{display:inline-flex!important}</style>
 <script id="mobius-i18n-embedded" src="assets/i18n.js"></script>
-<link rel="stylesheet" href="assets/polish.css"></head>
+<link rel="stylesheet" href="assets/polish.css"><link rel="stylesheet" href="assets/editor-images.css"></head>
 <body class="h-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col antialiased selection:bg-[#5246EE] selection:text-white">
 
     <!-- HEADER (même structure que la page map : retour + fil d'Ariane cliquable) -->
@@ -1767,7 +1767,7 @@ function show(id){['ed-choose','ed-title','ed-work'].forEach(x=>E(x).style.displ
 function curBlock(){const n=getRange().startContainer,el=n.nodeType===1?n:n.parentElement;let b=el&&el.closest('[data-s]');if(!b&&el&&el.closest&&el.closest('#ed-page')){normalizeRoot(edPage());b=el.closest('[data-s]');}return b;}
 function scheduleSave(){if(!canEdit())return;editVer++;setUnsaved(true);armAuto();}   // enregistrement auto quelques secondes après la dernière frappe
 function armAuto(){clearTimeout(autoTimer);autoTimer=setTimeout(()=>{autoTimer=null;if(unsaved&&!saving&&canEdit())saveCurrentMapState();},AUTOSAVE_MS);}
-function syncDoc(){if(!docReady)return;doc.html=edPage().innerHTML;currentCard.doc=doc;currentCard.docType=docType;currentCard.content=edPage().innerText.replace(/\u200b/g,'');}
+function syncDoc(){if(!docReady)return;doc.html=window.EdImages?EdImages.strip(edPage().innerHTML):edPage().innerHTML;if(window.EdImages)EdImages.gc();currentCard.doc=doc;currentCard.docType=docType;currentCard.content=edPage().innerText.replace(/\u200b/g,'');}
 
 /* --- Imports structurés : Fountain, texte, Word et PDF textuel --- */
 const SCENE_RE=/^(?:INT|EXT|EST|INT\.?\/EXT|EXT\.?\/INT|I\/E|INTÉRIEUR|EXTÉRIEUR)\s*[.\-– ]/i;
@@ -1859,7 +1859,7 @@ function openDoc(){
   const p=edPage();p.innerHTML=doc.html||blk(docType==='script'?'action':'body');
   p.classList.toggle('script',docType==='script');p.contentEditable=canEdit();
   E('ed-tools').style.visibility=canEdit()?'':'hidden';
-  hist={u:[],r:[],base:snap(),t:0};buildTools();renderSide();pageNo();bindEditor();updHist();
+  hist={u:[],r:[],base:snap(),t:0};buildTools();renderSide();pageNo();bindEditor();updHist();if(window.EdImages)EdImages.onOpen();
   ['ed-export-btn','ed-authors-btn','ed-nav-btn'].forEach(id=>E(id).classList.remove('hidden')); E('ed-export-btn').classList.add('inline-flex');
   initModules();
   applyTreeSidebarState();renderBreadcrumb();renderNav();
@@ -1919,7 +1919,7 @@ function buildTools(){
   +`<div class="sec">Style</div><div class="relative"><button id="sty-btn" class="dd" onmousedown="event.preventDefault()" onclick="E('sty-menu').classList.toggle('hidden')"><span id="sty-label">—</span><i class="fa-solid fa-chevron-down text-[10px]"></i></button><div id="sty-menu" class="hidden dd-menu">${edStyles().map(([k,l])=>`<button data-k="${k}" onmousedown="event.preventDefault()" onclick="pickStyle('${k}')"><span>${l}</span><i class="fa-solid fa-check text-[10px]" style="opacity:0"></i></button>`).join('')}</div></div>`
   +`<div class="sec">Police</div><div class="flex gap-1">${seg('fa-bold','Gras',"cmd('bold')",'t-bold')}${seg('fa-italic','Italique',"cmd('italic')",'t-italic')}${seg('fa-underline','Souligné',"cmd('underline')",'t-underline')}${docType==='text'?seg('fa-highlighter','Surligner','hilite()','t-hl'):''}</div>`
   +`<div class="sec">Alignement</div><div class="segbar">${seg('fa-align-left','Aligner à gauche',"setAlign('left')",'t-a-left')}${seg('fa-align-center','Centrer',"setAlign('center')",'t-a-center')}${seg('fa-align-right','Aligner à droite',"setAlign('right')",'t-a-right')}${seg('fa-align-justify','Justifier',"setAlign('justify')",'t-a-justify')}</div>${docType==='text'?`<div class="segbar">${seg('fa-outdent','Diminuer le retrait  (Ctrl/Cmd + [)',"indent(-1)",'t-outdent')}${seg('fa-indent','Augmenter le retrait  (Ctrl/Cmd + ])',"indent(1)",'t-indent')}</div>`:''}`
-  +(docType==='text'?`<div class="sec">Taille</div><div class="stepper"><button title="Agrandir" onmousedown="event.preventDefault()" onclick="sizeBump(2)"><i class="fa-solid fa-chevron-up"></i></button><input id="size-in" type="number" min="8" max="120" onchange="setSize(this.value)"><button title="Réduire" onmousedown="event.preventDefault()" onclick="sizeBump(-2)"><i class="fa-solid fa-chevron-down"></i></button></div>`:'');
+  +(docType==='text'?`<div class="sec">Taille</div><div class="stepper"><button title="Agrandir" onmousedown="event.preventDefault()" onclick="sizeBump(2)"><i class="fa-solid fa-chevron-up"></i></button><input id="size-in" type="number" min="8" max="120" onchange="setSize(this.value)"><button title="Réduire" onmousedown="event.preventDefault()" onclick="sizeBump(-2)"><i class="fa-solid fa-chevron-down"></i></button></div><div class="sec">Image</div><button class="dd" title="Ajouter une image (ou glisse-la directement dans la page)" onmousedown="event.preventDefault()" onclick="EdImages.pick()"><span><i class="fa-solid fa-image"></i> Ajouter une image</span></button>`:'');
   syncTools();
 }
 const inHl=n=>{const el=n&&(n.nodeType===1?n:n.parentElement);return el&&el.closest&&el.closest('.hl');};
@@ -2416,7 +2416,7 @@ function mergeRuns(runs){const o=[];runs.forEach(r=>{const l=o[o.length-1];if(l&
 /* ===================== VERSIONS ===================== */
 function takeVersion(manual,note,force){
   if(!docReady||!doc)return false;
-  const html=edPage().innerHTML,vs=doc.versions||(doc.versions=[]),last=vs[vs.length-1];
+  const html=window.EdImages?EdImages.strip(edPage().innerHTML):edPage().innerHTML,vs=doc.versions||(doc.versions=[]),last=vs[vs.length-1];
   if(last&&last.html===html)return false;
   if(!manual&&!force&&last&&Date.now()-last.t<VGAP)return false;
   vs.push({id:rid(),t:Date.now(),by:me(),m:manual?1:0,note:note||'',html,w:wordsIn(edPage().innerText||'')});
@@ -2772,7 +2772,8 @@ async function buildTextPdf(){
   const J=await ensureJsPDF(),pdf=new J({unit:'pt',format:'a4'}),PW=pdf.internal.pageSize.getWidth(),PH=pdf.internal.pageSize.getHeight(),M=62,MB=62,CWID=PW-2*M;
   const ST={title:{sz:26,b:1,a:'center',gap:14},h1:{sz:19,b:1,gap:10,keep:1},h2:{sz:15.5,b:1,gap:8,keep:1},h3:{sz:13,b:1,gap:6,keep:1},sub:{sz:13,i:1,gap:8,a:'center',col:[100,116,139]},body:{sz:11.5,gap:5},box:{sz:11.5,gap:6,ind:14,box:1}};
   let y=M,title='';
-  blocksOf().forEach(b=>{
+  [...edPage().children].filter(e=>e.dataset&&(e.dataset.s||e.tagName==='FIGURE')).forEach(b=>{
+    if(b.tagName==='FIGURE'){try{const d=window.EdImages&&EdImages.dataOf(b.dataset.iid);if(d){const pr=pdf.getImageProperties(d),wp=Math.min(CWID,CWID*(parseFloat(b.style.width)||50)/100),hp=Math.min(PH-M-MB,wp*pr.height/pr.width),w2=hp<wp*pr.height/pr.width?hp*pr.width/pr.height:wp;if(y+hp>PH-MB){pdf.addPage();y=M;}const sd=b.dataset.side;pdf.addImage(d,pr.fileType,M+(sd==='right'?CWID-w2:sd==='center'?(CWID-w2)/2:0),y,w2,hp);y+=hp+10;}}catch(er){console.warn('image PDF',er);}return;}
     const st=ST[b.dataset.s]||ST.body,runs=inlineRuns(b),ind=(+b.dataset.i||0)*24+(st.ind||0),maxW=CWID-ind,lh=st.sz*1.35,al=b.dataset.a==='justify'?'left':(b.dataset.a||st.a||'left');
     if(b.dataset.s==='title'&&!title)title=[...blkText(b)].map(pdfChar).join('');
     const toks=[];
@@ -3712,5 +3713,6 @@ window.MobiusSplitAdapter={
 })();
 
 </script>
+<script src="assets/editor-images.js"></script>
 </body>
 </html>
